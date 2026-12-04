@@ -1,22 +1,36 @@
 # Watch a transformer learn to copy in a browser tab
 
-[Open the tab](https://abhaymettu.github.io/induction-tab/) and press Start. The page trains a two-layer transformer while you watch, with no ML library and nothing to install, because the forward pass, the backward pass and AdamW are hand-written WGSL running on your GPU. It trains only on random characters repeating at random periods, so the one thing to learn is that characters repeat.
+What does a transformer do at the moment it learns to copy? [Open the tab](https://abhaymettu.github.io/induction-tab/) and press Start to watch one learn it. The forward pass, the backward pass and AdamW are hand-written WGSL running on your GPU, with no ML library and nothing to install.
 
-For the first few hundred steps the model has learned nothing. Then three things happen close together. The second copy of a random row lights up as the model starts predicting characters it has seen once. A head in layer 0 draws a line just under the diagonal of its attention map, because it reads the previous character, and heads in layer 1 draw a parallel line lower down, where they find this character's earlier copy. That is the induction circuit from Olsson et al., [In-context Learning and Induction Heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html). And the copy advantage, the loss on the first pass through a repeated random sequence minus the loss on the second, reaches 2 nats on two consecutive evals, which is the event Gunner Levi Howe defined in [arXiv 2609.19000](https://arxiv.org/abs/2609.19000).
+It trains a two-layer transformer only on random characters repeating at random periods, so the one thing to learn is that characters repeat. A tab is not faster than native, and a rescaled threshold I preregistered failed on one arm, 0.903 against 0.901. Both are covered below.
+
+## What you see
+
+For the first few hundred steps the model has learned nothing. Then three things happen close together.
+
+- **The second copy lights up.** The model starts predicting characters it has seen once.
+- **Two lines appear in the attention maps.** A head in layer 0 draws a line just under the diagonal, because it reads the previous character, and heads in layer 1 draw a parallel line lower down, where they find this character's earlier copy. That is the induction circuit from Olsson et al., [In-context Learning and Induction Heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html).
+- **The copy advantage reaches 2 nats.** That is the loss on the first pass through a repeated random sequence minus the loss on the second, on two consecutive evals, the event Gunner Levi Howe defined in [arXiv 2609.19000](https://arxiv.org/abs/2609.19000).
 
 Then you can type at it. Type something that repeats and the model carries on, so `abcabcabcabcab` gives `cabcabc`. Press a head to silence it. Silence all of layer 0 or all of layer 1 and copying dies.
 
 I wanted the transition to be something you can watch and poke, instead of a plot. A run is short enough to repeat with another seed, and you can silence a head as soon as its line appears.
 
-## How long it takes
+## How long a run takes
 
-On an M4 Pro in Chrome, seeds 1 to 5 reach the event in a median of 4.9 s with drawing off. A run you watch also draws, so its clock reads higher. The real page with drawing on, beside another GPU job, has a median of 8.7 s, or 5.8 s on each seed's best round, and I have no reading on an idle GPU. The picture above is one watched run with another training job on the same Mac. I only measured an M4 Pro and SwiftShader, so I make no claim about other GPUs, Safari, Firefox or real phones. A browser with no WebGPU plays a recording of a real run.
+On an M4 Pro in Chrome, seeds 1 to 5 reach the event in a median of 4.9 s with drawing off. A run you watch also draws, so its clock reads higher. The real page with drawing on, beside another GPU job, has a median of 8.7 s, or 5.8 s on each seed's best round, and I have no reading on an idle GPU.
+
+The picture above is one watched run with another training job on the same Mac. I only measured an M4 Pro and SwiftShader, so I make no claim about other GPUs, Safari, Firefox or real phones. A browser with no WebGPU plays a recording of a real run.
 
 A tab doesn't beat native here. On the same machine and config PyTorch on MPS takes 5.5 ms per step against 10.3 ms for this trainer. The tab trades that speed for needing nothing installed.
 
-## Checking it against PyTorch
+## Does the trainer match PyTorch?
 
-With the same weights and batches for 20 steps, on five configurations including the tab's own, the worst per-tensor gradient difference is about 1.1e-6 in relative L2. Then the tab's model ran 64 seeds both ways, one on Metal and the other PyTorch on a CPU, and both reach the same event step and the same anchor step on 64 of 64 seeds, compared at evals 25 steps apart. The anchor is Howe's precursor, the first eval where a first-layer head reaches a previous-token score of 0.10. Those runs stop at the event, so they say nothing about training after it.
+With the same weights and batches for 20 steps, on five configurations including the tab's own, the worst per-tensor gradient difference is about 1.1e-6 in relative L2.
+
+Then the tab's model ran 64 seeds both ways, one on Metal and the other PyTorch on a CPU. Both reach the same event step and the same anchor step on 64 of 64 seeds, compared at evals 25 steps apart.
+
+The anchor is Howe's precursor, the first eval where a first-layer head reaches a previous-token score of 0.10. Those runs stop at the event, so they say nothing about training after it.
 
 All 64 seeds fire, at a median of step 475. Two controls, a single layer and a model that never sees a repeat, ran 8 seeds for 6000 steps each with zero events.
 
@@ -24,7 +38,7 @@ Copy advantage does not measure copying alone. A model that expects repeats gues
 
 Other browser demos train through formation too, [TheoremPath's Induction Heads Lab](https://theorempath.com/demo/induction-heads-lab) and [gama's Induction](https://github.com/pariharshyamu/gama) among them, both on the CPU or without a stated GPU backend. [TabGPT](https://github.com/jbingen/tabgpt) and [webgpu-llm](https://github.com/toprakdeviren/webgpu-llm) also write training kernels by hand in WGSL. This one adds hand-written WGSL on your GPU for this transition, agreement with PyTorch to the same event step, and the study below, and I did not find that combination within my search coverage.
 
-## What sets the onset
+## What sets when the event happens
 
 Once the trainer checked out I used Howe's event and anchor to study what sets the onset, on a smaller model, width 64 and context 64, for cost. Arms ran 64 seeds unless noted, under three plans in the repo ([first](research/PREREG.md), [second](research/PREREG-2.md), [third](research/PREREG-3.md)). Everything below is in steps, because time per step depends on model size.
 
@@ -51,7 +65,7 @@ I did not find this delay reported within my search coverage. The closest work f
 
 (8,1) is its own case. It fires later, 8 of 8 by step 16000 at a median of 7150, with no prefix signature at the event. The prefix score, also from Olsson et al., stays at or below 0.089 there, where every other arm in every file reads at least 0.27. These runs stop at the event, so this rests on one eval per run and says nothing about what forms later. It's exploratory, on 8 seeds, and I don't explain it.
 
-## One draw at Howe's own setup
+## One run at Howe's own setup
 
 Config A is Howe's setup, on this trainer. Seed 1 reaches the event at step 6225, inside the range of 5650 to 7400 across Howe's fleet of 30 seeds, with the anchor at a fraction of 0.847 of the event step against Howe's median of 0.844, computed from the per-seed results in [Howe's repository](https://github.com/gunnerhowe/Research). That is one draw. It isn't a rerun of the fleet and it says nothing about the fleet's spread. My bigram table differs from Howe's, because Howe's table cannot be rebuilt without PyTorch's generator.
 
@@ -67,4 +81,6 @@ The tab's own model on Howe's language and clone rule fired on 0 of 8 seeds by s
 
 All 64 seeds fire on the tab's model on an M4 Pro, which doesn't rule out a rare stall, and the small model does stall, with 5 of 64 and 2 of 64 seeds showing no event by step 6000 at width 64 and context 128. The page says so when this happens and offers a new seed. Where I say I did not find something, that means within the searches logged in [research/NOVELTY-2.md](research/NOVELTY-2.md). The two closest demos are low visibility and turned up late, so others may exist.
 
-These are small models, the deepest at 12 layers, and nothing here transfers by itself to a large model or to natural language data. The plans are dated in git and not externally registered, and about 70% of the first plan's 3e-3 arms had already run, unread, when it was committed. The public history leaves out a private working log and copies of third-party papers and of Howe's per-seed results, with commit dates kept. The [README](README.md#rerun-every-number) lists the departures from plan and has the command and output file behind these numbers.
+These are small models, the deepest at 12 layers, and nothing here transfers by itself to a large model or to natural language data.
+
+The plans are dated in git and not externally registered, and about 70% of the first plan's 3e-3 arms had already run, unread, when it was committed. The public history leaves out a private working log and copies of third-party papers and of Howe's per-seed results, with commit dates kept. The [README](README.md#rerun-every-number) lists the departures from plan and has the command and output file behind these numbers.

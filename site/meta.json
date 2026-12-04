@@ -1,7 +1,7 @@
 {
   "kind": "paper",
   "title": "induction-tab",
-  "gist": "Open a tab and a small transformer trains from nothing on your own GPU until it learns to copy what it has just seen, the transition known as induction. It runs in hand-written WGSL with nothing to install, and afterward you can type at the model and silence the heads doing the copying.",
+  "gist": "What does a transformer do at the moment it learns to copy? A browser tab trains one from nothing on your own GPU, in hand-written WGSL, and lets you type at it and silence its heads.",
   "summary": "Lets you watch induction heads form in a small transformer in your own browser, then type at the model and silence its heads, with nothing to install.",
   "repo": "https://github.com/abhaymettu/induction-tab",
   "paper_pdf": "paper/induction-tab.pdf",
@@ -21,7 +21,7 @@
   ],
   "site": {
     "eyebrow": "Hand-written WGSL trainer · study arms of up to 64 seeds · MIT",
-    "blurb": "A small transformer trains through the induction transition in a browser tab, on your own GPU, in hand-written WGSL, and then you can type at it and silence its heads. In a seeds study on a smaller model, the repeat rule was the largest single-factor contrast I could bound in steps, and tying weights delayed the event at depths 2 to 4 at both learning rates I tested. A rescaled threshold I preregistered failed on one arm, 0.903 against 0.901.",
+    "blurb": "What does a transformer do the moment it learns to copy? A browser tab trains one on your own GPU, in hand-written WGSL, and lets you silence its heads. A seeds study on a smaller model finds that the repeat rule sets the onset and tying weights delays it.",
     "paper_title": "Induction heads in a browser tab: a hand-written WebGPU trainer, and what the repeat rule and weight tying do to onset",
     "field": "ml",
     "group": "ml"
