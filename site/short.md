@@ -1,4 +1,4 @@
-What does a transformer do at the moment it learns to copy? The tab trains one on your own GPU, in hand-written WGSL, until the copy advantage reaches 2 nats. Then you can type at it and silence its heads.
+The tab trains one on your own GPU, in hand-written WGSL, until the copy advantage reaches 2 nats. Then you can type at it and silence its heads.
 
 - Seeds 1 to 5 reach the event in a median of 4.9 s on an M4 Pro with drawing off.
 - The tab's model matches PyTorch on the same event step and anchor step on 64 of 64 seeds.
