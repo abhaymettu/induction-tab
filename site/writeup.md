@@ -2,7 +2,7 @@
 
 What does a transformer do at the moment it learns to copy? [Open the tab](https://abhaymettu.github.io/induction-tab/) and press Start to watch one learn it. The forward pass, the backward pass and AdamW are hand-written WGSL running on your GPU, with no ML library and nothing to install.
 
-It trains a two-layer transformer only on random characters repeating at random periods, so the one thing to learn is that characters repeat. A tab is not faster than native, and a rescaled threshold I preregistered failed on one arm, 0.903 against 0.901. Both are covered below.
+It trains a two-layer transformer only on random characters repeating at random periods, so the one thing to learn is that characters repeat. The sections below check the trainer against PyTorch and work out what sets the moment copying starts.
 
 ## What you see
 
