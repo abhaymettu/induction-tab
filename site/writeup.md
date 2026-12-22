@@ -63,7 +63,7 @@ Each cell is a time ratio. The fit is a censored log-normal, which the plan prer
 
 I did not find this delay reported within my search coverage. The closest work finds looped models earlier than a dense model, on other tasks, and I don't claim a contradiction with Kapl et al. ([2610.31421](https://arxiv.org/abs/2610.31421)) or Sesodia et al. ([2610.24135](https://arxiv.org/abs/2610.24135)). I also did not separate effective step size from structure, so I claim the delay at these depths, learning rates and data, and no mechanism.
 
-(8,1) is its own case. It fires later, 8 of 8 by step 16000 at a median of 7150, with no prefix signature at the event. The prefix score, also from Olsson et al., stays at or below 0.089 there, where every other arm in every file reads at least 0.27. These runs stop at the event, so this rests on one eval per run and says nothing about what forms later. It's exploratory, on 8 seeds, and I don't explain it.
+(8,1) is its own case. It fires later, 8 of 8 by step 16000 at a Kaplan-Meier median of 7150, with no prefix signature at the event. The prefix score, also from Olsson et al., stays at or below 0.089 there, where every other arm in every file reads at least 0.27. These runs stop at the event, so this rests on one eval per run and says nothing about what forms later. It's exploratory, on 8 seeds, and I don't explain it.
 
 ## One run at Howe's own setup
 
