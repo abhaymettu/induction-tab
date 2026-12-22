@@ -21,6 +21,7 @@
   ],
   "site": {
     "eyebrow": "Hand-written WGSL trainer · study arms of up to 64 seeds · MIT",
+    "card": "The repeat rule sets when copying starts, and tying the weights delays it.",
     "blurb": "What does a transformer do the moment it learns to copy? A browser tab trains one on your own GPU, in hand-written WGSL, and lets you silence its heads. A seeds study on a smaller model finds that the repeat rule sets the onset and tying weights delays it.",
     "paper_title": "Induction heads in a browser tab: a hand-written WebGPU trainer, and what the repeat rule and weight tying do to onset",
     "field": "ml",
